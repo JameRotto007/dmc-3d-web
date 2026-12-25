@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Combo 3D Game</title>
+<link rel="stylesheet" href="TemplateData/game.css">
+</head>
+<body>
+<canvas tabindex="0" id="arena" aria-label="Combo 3D Game"></canvas>
+<div id="loading"><strong>COMBO</strong><span>3D GAME</span><progress value="0" max="1"></progress><small id="status">LOADING</small></div>
+<div id="rotate">Rotate your device to landscape</div>
+<script>
+const canvas=document.querySelector("canvas"), loading=document.querySelector("#loading");
+const info=document.querySelector("#status");
+const touch=navigator.maxTouchPoints>0;
+const config={
+ dataUrl:"Build/docs.data",
+ frameworkUrl:"Build/docs.framework.js",
+ codeUrl:"Build/docs.wasm",
+ streamingAssetsUrl:"StreamingAssets",
+ companyName:"Combo", productName:"Combo 3D Game", productVersion:"0.1.0",
+ devicePixelRatio:Math.min(window.devicePixelRatio||1,touch?1.35:1.5)
+};
+canvas.oncontextmenu=e=>e.preventDefault();
+canvas.addEventListener("pointerdown",()=>canvas.focus({preventScroll:true}));
+document.addEventListener("keydown",e=>{if(["Tab","Space","F10"].includes(e.code))e.preventDefault()});
+function fail(e){info.textContent="Unable to start. Reload or try another WebGL 2 browser.";console.error(e)}
+const script=document.createElement("script");
+script.src="Build/docs.loader.js";
+script.onerror=fail;
+script.onload=()=>createUnityInstance(canvas,config,x=>{
+ document.querySelector("progress").value=x;
+ info.textContent="LOADING   "+Math.round(100*x)+"%";
+}).then(()=>{canvas.focus();loading.remove()}).catch(fail);
+document.body.appendChild(script);
+</script>
+</body></html>
